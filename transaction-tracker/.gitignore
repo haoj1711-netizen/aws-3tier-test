@@ -1,0 +1,7 @@
+node_modules/
+build/
+.env*
+*.pem
+*.key
+.DS_Store
+.aws/
