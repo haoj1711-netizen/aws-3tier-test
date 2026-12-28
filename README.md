@@ -8,9 +8,8 @@ I deployed a transaction tracker on AWS and separated the public entry point, we
 
 ## Architecture
 
-[![AWS architecture for sleepingpolarbear.space with CloudFront, two load balancers, private EC2 tiers and RDS MySQL](architecture/aws-three-tier.png)](architecture/AWS-Architecture.pdf)
+<img width="2800" height="1975" alt="aws-three-tier" src="https://github.com/user-attachments/assets/7b467aa4-9723-4281-8584-9c2f2fcf5347" />
 
-[Open the full-size PDF](architecture/AWS-Architecture.pdf) · [View the diagram](architecture/aws-three-tier.png)
 
 | Component | Configuration |
 |---|---|
@@ -24,28 +23,19 @@ I deployed a transaction tracker on AWS and separated the public entry point, we
 
 **Follow one request.** A browser opens `https://sleepingpolarbear.space/api/transaction`. Route 53 resolves the domain to CloudFront. CloudFront forwards the API request to the public ALB. Nginx removes `/api/` and sends `/transaction` to the internal ALB on port 80. That ALB connects to Express on port 4000. Express queries MySQL on port 3306.
 
-## What I tested
+<img width="1069" height="662" alt="image" src="https://github.com/user-attachments/assets/028a3a00-3955-4c75-8d75-9dc6c6500249" />
+<img width="573" height="617" alt="image" src="https://github.com/user-attachments/assets/cd291fd6-9bdc-455d-b9a2-e48a90fcaee2" />
+<img width="1231" height="527" alt="image" src="https://github.com/user-attachments/assets/45ef20d7-2dca-4337-a322-0047624687b9" />
 
-Repeated JavaScript and CSS requests initially missed the cache. Nginx supplied no freshness headers, so I added a dedicated `/static/*` cache behavior. I repeated the requests at CloudFront’s Kuala Lumpur edge, `KUL51-P2`.
-
-| Request | First response | Repeat response | HTTP |
-|---|---|---|---|
-| JavaScript bundle | Miss | **Hit** | 200 |
-| CSS stylesheet | Miss | **Hit** | 200 |
-| Homepage | Miss | Miss | 200 |
-| `HEAD /api/transaction` | Miss | Miss | 200 |
-
-The API check verified reachability. Step 12 includes a separate test for database writes.
 
 ## Rebuild the project
 
 [Network](#1-create-the-vpc-and-subnets) · [Security](#3-create-the-security-groups) · [Database](#6-create-rds-mysql-and-the-secret) · [Compute](#8-create-target-groups-and-load-balancers) · [Domain](#11-connect-the-domain-and-cloudfront) · [Tests](#12-verify-the-deployment)
 
-I adapted the application from [Harish N Shetty’s workshop](https://github.com/harishnshetty/3-tier-aws-15-services) · [Video walkthrough](https://youtu.be/wPrktKBkBQk) · [Author’s projects](https://harishnshetty.github.io/projects.html).
 
 The following tables use the original subnet and routing plan. Names and sizing are examples where the deployed settings were not recorded.
 
-Use AWS CLI v2 with a deployment identity, Bash, a domain you control and a budget alert. Replace the example names, bucket placeholders and DNS values with your own. Use synthetic data in this lab. The demo API has no user authentication.
+Use AWS CLI v2 with a deployment identity, Bash, a domain and a budget alert. Replace the example names, bucket placeholders and DNS values with your own. Use synthetic data in this lab. The demo API has no user authentication.
 
 ### 1. Create the VPC and subnets
 
